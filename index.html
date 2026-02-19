@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mr. Mercado Scatter Plot & Error Bars Graph Lab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=IBM+Plex+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.plot.ly/plotly-2.30.0.min.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <section class="hero-card">
+        <p class="hero-eyebrow">Graph Lab</p>
+        <h1>Mr. Mercado Scatter Plot & Error Bars Graph Lab</h1>
+        <p class="hero-subtitle">
+          Enter data, add uncertainty, and export a professional physics graph.
+        </p>
+      </section>
+
+      <main class="layout">
+        <div class="panel-stack">
+          <section class="panel">
+          <h2>Graph Setup</h2>
+          <div class="field">
+            <label for="graphTitle">Figure Title (bold)</label>
+            <input
+              id="graphTitle"
+              type="text"
+              placeholder="Figure 1: Velocity vs time with error bars and linear regression."
+            />
+            <p class="hint">Shown above the graph as the only title.</p>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="xName">X Variable</label>
+              <input id="xName" type="text" placeholder="e.g., Time" />
+            </div>
+            <div class="field">
+              <label for="xUnit">X Unit</label>
+              <input id="xUnit" type="text" placeholder="e.g., s" />
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="yName">Y Variable</label>
+              <input id="yName" type="text" placeholder="e.g., Velocity" />
+            </div>
+            <div class="field">
+              <label for="yUnit">Y Unit</label>
+              <input id="yUnit" type="text" placeholder="e.g., m/s" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="errorMode">
+              Error Bars
+              <span class="info" title="Error bars show measurement uncertainty.">?</span>
+            </label>
+            <select id="errorMode">
+              <option value="none">None</option>
+              <option value="x">X only</option>
+              <option value="y">Y only</option>
+              <option value="both">X and Y</option>
+            </select>
+            <p class="hint">Recommended: Y-only unless X uncertainty is significant.</p>
+          </div>
+          <div class="field">
+            <label for="errorType">Uncertainty Type</label>
+            <select id="errorType">
+              <option value="constant">Constant (same for all points)</option>
+              <option value="per-point">Per-point (one per row)</option>
+            </select>
+          </div>
+          <div class="field-row" id="constantErrors">
+            <div class="field" id="dxField">
+              <label for="dx">Constant Δx</label>
+              <input id="dx" type="number" step="any" placeholder="e.g., 0.1" />
+            </div>
+            <div class="field" id="dyField">
+              <label for="dy">Constant Δy</label>
+              <input id="dy" type="number" step="any" placeholder="e.g., 0.5" />
+            </div>
+          </div>
+          <div class="field checkbox">
+            <label>
+              <input id="connectPoints" type="checkbox" />
+              Connect points (trend only)
+              <span class="info" title="Connecting lines show trend, not exact data.">?</span>
+            </label>
+          </div>
+          <div class="field checkbox">
+            <label>
+              <input id="fitLine" type="checkbox" />
+              Linear regression (best-fit line)
+              <span class="info" title="Shows equation, slope uncertainty, and R^2.">?</span>
+            </label>
+          </div>
+          <div class="field checkbox">
+            <label>
+              <input id="forceOrigin" type="checkbox" />
+              Force fit through (0,0)
+            </label>
+          </div>
+          <div class="field">
+            <label for="sigFigs">Significant Figures (fit results)</label>
+            <input id="sigFigs" type="number" min="2" max="6" value="3" />
+          </div>
+          <div class="field checkbox">
+            <label>
+              <input id="exportMode" type="checkbox" checked />
+              Report-ready export (clean lines and fonts)
+            </label>
+          </div>
+          <div class="field checkbox">
+            <label>
+              <input id="showModebar" type="checkbox" />
+              Show toolbar
+            </label>
+          </div>
+          </section>
+
+          <section class="panel">
+          <h2>Data</h2>
+          <p class="simple-note">Enter values directly in the table.</p>
+          <div class="data-table">
+            <div class="table-title">Data Table</div>
+            <div class="table-wrap">
+              <table id="dataTable">
+                <thead>
+                  <tr>
+                    <th class="col-x">X</th>
+                    <th class="col-y">Y</th>
+                    <th class="col-xerr">Δx</th>
+                    <th class="col-yerr">Δy</th>
+                  </tr>
+                </thead>
+                <tbody id="dataBody"></tbody>
+              </table>
+            </div>
+            <div class="button-row">
+              <button id="addRowTable" class="secondary">Add row</button>
+            </div>
+            <p class="hint" id="dataHint"></p>
+          </div>
+          <div class="button-row">
+            <button id="loadExample" class="secondary">Load full example (kinematics)</button>
+            <button id="clearData" class="ghost">Clear data</button>
+            <button id="resetSettings" class="ghost">Reset</button>
+          </div>
+          <details class="advanced">
+            <summary>Quick paste (optional)</summary>
+            <div class="field">
+              <label for="dataInput">Paste all rows here</label>
+              <textarea
+                id="dataInput"
+                placeholder="Example:\n1 2\n2 4\n3 6"
+              ></textarea>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="headerRow">Header row?</label>
+                <select id="headerRow">
+                  <option value="no">No</option>
+                  <option value="yes">Yes</option>
+                </select>
+              </div>
+            </div>
+            <div class="button-row">
+              <button id="insertTemplate" class="secondary">Insert template</button>
+            </div>
+          </details>
+          <div class="button-row">
+            <button id="generatePlot" class="primary">Generate graph</button>
+            <button id="downloadPng" class="secondary">Download PNG (high quality)</button>
+          </div>
+          <div id="messages">
+            <div id="errorMessage" class="message error" hidden></div>
+            <div id="warningMessage" class="message warning" hidden></div>
+          </div>
+          </section>
+        </div>
+
+        <section class="panel plot-panel">
+          <h2>Graph</h2>
+          <div class="plot-frame">
+            <div id="plot"></div>
+          </div>
+          <div id="fitResult" class="fit-result" hidden></div>
+          <p class="plot-note">
+            Lines show trends, not exact data points.
+          </p>
+        </section>
+      </main>
+    </div>
+
+    <div id="lockOverlay" class="lock-overlay" hidden>
+      <div class="lock-card" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+        <p class="lock-eyebrow">Access Required</p>
+        <h2 id="lockTitle">Enter Password to Continue</h2>
+        <p class="lock-text">
+          This simulator allows three free graphs. To keep working, enter the password.
+        </p>
+        <div class="lock-field">
+          <label for="lockPassword">Password</label>
+          <input id="lockPassword" type="password" placeholder="Enter password" />
+          <p id="lockError" class="lock-error" hidden>Incorrect password. Try again.</p>
+        </div>
+        <button id="unlockButton" class="primary">Unlock</button>
+        <p class="lock-contact">Contact creator: <span>christian.mercado9@upr.edu</span></p>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

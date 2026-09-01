@@ -216,12 +216,19 @@
     </div>
 
     <script>
-      if (new URLSearchParams(window.location.search).get("embed") === "ess") {
+      const embedMode = new URLSearchParams(window.location.search).get("embed");
+      if (embedMode === "ess") {
         document.title = "Presenting Processed Data";
         document.getElementById("heroEyebrow").textContent = "Treatment of Data";
         document.getElementById("heroTitle").textContent = "Presenting Processed Data";
         document.getElementById("heroSubtitle").textContent =
           "Describe graphs or other representations, label axes and units, and add error bars or best-fit lines. Explain patterns, trends, or outliers.";
+      } else if (embedMode === "dp") {
+        document.title = "DP Data Analysis";
+        document.getElementById("heroEyebrow").textContent = "DP Criterion 2";
+        document.getElementById("heroTitle").textContent = "Data Analysis";
+        document.getElementById("heroSubtitle").textContent =
+          "Present processed data, uncertainties, graphs, sample calculations, patterns and interpretation.";
       }
     </script>
     <script src="app.js"></script>

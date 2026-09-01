@@ -16,9 +16,9 @@
   <body>
     <div class="app-shell">
       <section class="hero-card">
-        <p class="hero-eyebrow">Graph Lab</p>
-        <h1>Mr. Mercado Scatter Plot & Error Bars Graph Lab</h1>
-        <p class="hero-subtitle">
+        <p id="heroEyebrow" class="hero-eyebrow">Graph Lab</p>
+        <h1 id="heroTitle">Mr. Mercado Scatter Plot & Error Bars Graph Lab</h1>
+        <p id="heroSubtitle" class="hero-subtitle">
           Enter data, add uncertainty, and export a professional physics graph.
         </p>
       </section>
@@ -215,6 +215,15 @@
       </div>
     </div>
 
+    <script>
+      if (new URLSearchParams(window.location.search).get("embed") === "ess") {
+        document.title = "Presenting Processed Data";
+        document.getElementById("heroEyebrow").textContent = "Treatment of Data";
+        document.getElementById("heroTitle").textContent = "Presenting Processed Data";
+        document.getElementById("heroSubtitle").textContent =
+          "Describe graphs or other representations, label axes and units, and add error bars or best-fit lines. Explain patterns, trends, or outliers.";
+      }
+    </script>
     <script src="app.js"></script>
   </body>
 </html>
